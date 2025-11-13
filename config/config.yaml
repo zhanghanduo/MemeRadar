@@ -8,6 +8,31 @@ crawler:
   use_proxy: false # 是否启用代理，false 时为关闭
   default_proxy: "http://127.0.0.1:10086"
 
+data_domains:
+  news:
+    enabled: true
+    output_root: "output"
+    frequency_words_file: "config/frequency_words.txt"
+    default_language: "zh"
+  memes:
+    enabled: true
+    output_root: "output/memes"
+    frequency_words_file: "config/meme_keywords.txt"
+    tags_file_en: "config/meme_tags_en.txt"
+    default_language: "zh"
+    supported_languages:
+      - "zh"
+      - "en"
+
+meme_ingestor:
+  request_interval: 1500 # Meme 拉取默认请求间隔
+  use_proxy: false
+  default_language: "zh"
+  default_sources:
+    - "happy_dict"
+    - "daily_hot_api_memes"
+    - "know_your_meme"
+
 # 🔸 daily（当日汇总模式）
 #   • 推送时机：按时推送(默认每小时推送一次)
 #   • 显示内容：当日所有匹配新闻 + 新增新闻区域
@@ -137,3 +162,44 @@ platforms:
     name: "抖音"
   - id: "zhihu"
     name: "知乎"
+
+meme_sources:
+  - id: "happy_dict"
+    name: "小嗨词典"
+    language: "zh"
+    type: "glossary"
+    endpoint: "https://api.happydict.cn/v1/trending"
+    enabled: true
+    schedule: "hourly"
+    auth:
+      api_key: "${HAPPY_DICT_API_KEY}"
+  - id: "daily_hot_api_memes"
+    name: "DailyHot 热梗榜"
+    language: "zh"
+    type: "hotlist"
+    endpoint: "https://www.dailyhot.ai/api/memes"
+    enabled: true
+    schedule: "15m"
+    params:
+      category: "hot-meme"
+  - id: "know_your_meme"
+    name: "KnowYourMeme"
+    language: "en"
+    type: "encyclopedia"
+    endpoint: "https://knowyourmeme.com"
+    enabled: true
+    schedule: "hourly"
+    auth:
+      user_agent: "MemeRadarBot/1.0"
+  - id: "reddit_meme_feed"
+    name: "Reddit Meme Feed"
+    language: "en"
+    type: "community"
+    endpoint: "https://oauth.reddit.com"
+    enabled: true
+    schedule: "10m"
+    params:
+      subreddits:
+        - "memes"
+        - "dankmemes"
+        - "me_irl"

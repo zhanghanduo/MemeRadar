@@ -1,0 +1,11 @@
+# English meme tags (one per line)
+wholesome
+dank
+surreal
+shitpost
+reaction
+template
+video
+weirdcore
+cats
+gaming

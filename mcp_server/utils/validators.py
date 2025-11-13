@@ -12,6 +12,10 @@ import yaml
 from .errors import InvalidParameterError
 from .date_parser import DateParser
 
+_CONFIG_PATH = os.path.normpath(
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "config", "config.yaml")
+)
+
 
 def get_supported_platforms() -> List[str]:
     """
@@ -25,18 +29,27 @@ def get_supported_platforms() -> List[str]:
         - 平台列表来自 config/config.yaml 中的 platforms 配置
     """
     try:
-        # 获取 config.yaml 路径（相对于当前文件）
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        config_path = os.path.join(current_dir, "..", "..", "config", "config.yaml")
-        config_path = os.path.normpath(config_path)
-
-        with open(config_path, 'r', encoding='utf-8') as f:
+        with open(_CONFIG_PATH, 'r', encoding='utf-8') as f:
             config = yaml.safe_load(f)
             platforms = config.get('platforms', [])
             return [p['id'] for p in platforms if 'id' in p]
     except Exception as e:
         # 降级方案：返回空列表，允许所有平台
-        print(f"警告：无法加载平台配置 ({config_path}): {e}")
+        print(f"警告：无法加载平台配置 ({_CONFIG_PATH}): {e}")
+        return []
+
+
+def get_supported_meme_sources() -> List[str]:
+    """
+    从 config.yaml 动态获取启用的 meme sources。
+    """
+    try:
+        with open(_CONFIG_PATH, 'r', encoding='utf-8') as f:
+            config = yaml.safe_load(f)
+            sources = config.get('meme_sources', [])
+            return [s['id'] for s in sources if s.get('id') and s.get('enabled', True)]
+    except Exception as e:
+        print(f"警告：无法加载 meme_sources 配置 ({_CONFIG_PATH}): {e}")
         return []
 
 
@@ -85,6 +98,35 @@ def validate_platforms(platforms: Optional[List[str]]) -> List[str]:
         )
 
     return platforms
+
+
+def validate_meme_sources(source_ids: Optional[List[str]]) -> List[str]:
+    """
+    验证 meme source 列表。
+    """
+    supported_sources = get_supported_meme_sources()
+
+    if source_ids is None:
+        return supported_sources if supported_sources else []
+
+    if not isinstance(source_ids, list):
+        raise InvalidParameterError("source_ids 参数必须是列表类型")
+
+    if not source_ids:
+        return supported_sources if supported_sources else []
+
+    if not supported_sources:
+        print("警告：meme_sources 配置未加载，跳过验证")
+        return source_ids
+
+    invalid_sources = [sid for sid in source_ids if sid not in supported_sources]
+    if invalid_sources:
+        raise InvalidParameterError(
+            f"不支持的 meme source: {', '.join(invalid_sources)}",
+            suggestion=f"支持的源（来自config.yaml）: {', '.join(supported_sources)}"
+        )
+
+    return source_ids
 
 
 def validate_limit(limit: Optional[int], default: int = 20, max_limit: int = 1000) -> int:
@@ -348,4 +390,3 @@ def validate_date_query(
     DateParser.validate_date_not_too_old(parsed_date, max_days=max_days_ago)
 
     return parsed_date
-
