@@ -369,6 +369,13 @@ class ParserService:
         root = output_root or (self.project_root / "output" / "memes")
         txt_dir = root / language / date_folder / "txt"
 
+        cache_key = f"meme_records:{language}:{date_folder}"
+        is_today = target_date.date() == datetime.now().date()
+        ttl = 900 if is_today else 3600
+        cached = self.cache.get(cache_key, ttl=ttl)
+        if cached:
+            return cached
+
         if not txt_dir.exists():
             raise DataNotFoundError(
                 f"未找到 {language} {date_folder} 的梗数据目录",
@@ -392,4 +399,5 @@ class ParserService:
                 suggestion="检查 jsonl 文件格式或重试抓取任务"
             )
 
+        self.cache.set(cache_key, records)
         return records

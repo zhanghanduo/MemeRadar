@@ -53,6 +53,19 @@ def get_supported_meme_sources() -> List[str]:
         return []
 
 
+def get_supported_meme_languages() -> List[str]:
+    try:
+        with open(_CONFIG_PATH, 'r', encoding='utf-8') as f:
+            config = yaml.safe_load(f)
+            data_domains = config.get('data_domains', {})
+            memes = data_domains.get('memes', {})
+            langs = memes.get('supported_languages', [])
+            return [lang for lang in langs if lang]
+    except Exception as e:
+        print(f"警告：无法加载 meme languages ({_CONFIG_PATH}): {e}")
+        return ["zh"]
+
+
 def validate_platforms(platforms: Optional[List[str]]) -> List[str]:
     """
     验证平台列表
@@ -127,6 +140,20 @@ def validate_meme_sources(source_ids: Optional[List[str]]) -> List[str]:
         )
 
     return source_ids
+
+
+def validate_meme_language(language: Optional[str], default: str = "zh") -> str:
+    supported = get_supported_meme_languages()
+    if language is None:
+        return supported[0] if supported else default
+
+    if language not in supported:
+        raise InvalidParameterError(
+            f"不支持的语言: {language}",
+            suggestion=f"支持的语言: {', '.join(supported) or 'zh'}"
+        )
+
+    return language
 
 
 def validate_limit(limit: Optional[int], default: int = 20, max_limit: int = 1000) -> int:

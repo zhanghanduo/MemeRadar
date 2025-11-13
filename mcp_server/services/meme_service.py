@@ -30,6 +30,12 @@ class MemeDataService:
     def _language_root(self, language: str) -> Path:
         return self.meme_root / language
 
+    def get_available_dates(self, language: str) -> List[datetime]:
+        return self._list_available_dates(language)
+
+    def load_records_for_date(self, language: str, target_date: datetime) -> List[Dict]:
+        return self._load_records_for_date(language, target_date)
+
     def _list_available_dates(self, language: str) -> List[datetime]:
         lang_root = self._language_root(language)
         if not lang_root.exists():

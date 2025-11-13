@@ -24,6 +24,9 @@
 | `config/frequency_words.txt` | 关注词清单：`普通词,必须词+,过滤词!` 语法。 |
 | `config/meme_keywords.txt` / `config/meme_tags_en.txt` | 中英文梗关键词/标签的独立词表。 |
 | `meme_ingestor/deduplicator.py` | 依赖 LLM 的梗数据去重合并工具。 |
+| `templates/` | `meme_digest_zh.md` / `_en.md` 模板文件。 |
+| `reports/` | 生成的梗日报样例与输出目录。 |
+| `env.example` | 环境变量示例，复制为 `.env` 并填入密钥。 |
 | `output/<日期>/txt/*.txt` | 爬虫产出（Git 忽略，运行时生成），`ParserService` 读取。 |
 | `index.html` | 热点报告模板（供本地预览/截图分享）。 |
 | `docker/` | Docker 镜像 + `supercronic` 任务管理脚本。 |
@@ -118,6 +121,10 @@
 - **MemeCNTools (`tools/meme_cn.py`)**  
   - `get_latest_cn_memes`: 聚合最新中文梗（自动去重，可按源过滤）。  
   - `search_cn_memes`: 在最近 N 天内按关键词检索梗条目。  
+  - `analyze_cn_meme_trend`: 输出时间序列 + TOP 梗列表，支持关键词/源过滤。  
+- **MemeENTools (`tools/meme_en.py`)**  
+  - `get_latest_en_memes` / `search_en_memes`: 与中文工具同款，但面向 Reddit / KYM / Imgflip / Urban Dictionary。  
+  - `analyze_en_meme_trend`: 聚合最近 N 天英文梗趋势。  
 
 ### 5.4 通用工具 `utils/`
 - `validators.py`: 平台/日期/limit/模式等统一校验；动态读取 `config.yaml`；支持自然语言日期 (`validate_date_query`)。  
@@ -152,10 +159,12 @@
 
 ## 7. 运行与部署
 - **本地爬虫**：`uv run python main.py` 或直接 `python main.py`（需先复制配置和关注词）。  
+- **Meme Ingestor**：`uv run python meme_ingestor/main.py --group zh`（中文梗默认源），`--group en`（英文源），或 `--group all` 并按需使用 `--sources` 精细控制。默认支持 `.venv/bin/python`。  
 - **MCP 服务器**：  
   - Stdio（Cherry Studio 推荐）：`uv run python mcp_server/server.py`。  
   - HTTP：`uv run python mcp_server/server.py --transport http --port 3333`。  
   - `pyproject.toml` 暴露 `trendradar = mcp_server.server:run_server` 脚本入口。  
+- **Meme Digest**：`uv run python meme_ingestor/digest_cli.py --languages zh en --notify` 或 `./start-digest.sh --languages zh en`（需要 `.env` 中的 OpenAI/Feishu/Email 配置）。  
 - **Docker**：`docker/` 目录提供 `Dockerfile` + `docker-compose.yml`，使用 `supercronic` 作为 PID 1 管理定时任务；`docker/manage.py` 可查看状态/手动触发。  
 - **脚本**：`setup-mac.sh`、`setup-windows*.bat` 安装依赖；`start-http.*` 简化 HTTP 模式启动。  
 
@@ -175,7 +184,7 @@
 
 ## 9. 依赖与外部服务
 - **Python 运行时**：>=3.10。核心依赖见 `pyproject.toml` / `requirements.txt`：`requests`, `pytz`, `PyYAML`, `fastmcp`, `websockets`, `tenacity`, `openai`。  
-- **外部 API**：`newsnow.busiyi.world`（`SystemManagementTools.trigger_crawl` 与 `main.py`）。  
+- **外部 API**：`newsnow.busiyi.world`（新闻）、`happydict.cn`/`dailyhot.ai`/`moyuoo.com`/`yougengbaike.com`（中文梗）、`knowyourmeme.com`、Reddit、`api.imgflip.com`、`api.urbandictionary.com` 等（梗数据）。  
 - **通知渠道**：飞书/钉钉/企微/Telegram/Email/ntfy；需要在配置或环境变量中提供密钥。  
 - **MCP 客户端**：Cherry Studio、Claude Desktop 等，遵循 Model Context Protocol。  
 

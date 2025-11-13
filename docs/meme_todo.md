@@ -10,6 +10,7 @@
 - [ ] Define unified meme schema (`title`, `slug`, `summary`, `origin`, `first_seen`, `tags`, `language`, `media`, `source_type`, `metrics`).
 - [ ] Decide storage layout (`output/memes/<lang>/<date>/txt`) and whether existing `ParserService` can be parameterized vs. duplicating logic.
 - [ ] Allocate API credentials (DailyHotAPI, KnowYourMeme, Reddit, etc.) and document rate limits.
+- [x] Provide `.env` example to consolidate OPENAI/Reddit/Feishu/Email secrets。
 
 ---
 
@@ -67,20 +68,20 @@ Deliverable: Running command populates local meme output for CN sources.
 ## 3. English Meme Pipeline (`en`)
 
 ### 3.1 Data Fetchers
-- [ ] `KnowYourMemeFetcher` (web/APIs, respect robots, use caching).
-- [ ] `RedditMemeFetcher` (Reddit API or reddit-memes-api wrapper) with subreddit list & sort options.
-- [ ] `ImgflipFetcher` for template metadata & usage stats.
-- [ ] Optional: `UrbanDictionaryFetcher` for slang entries tagged as memes.
+- [x] `KnowYourMemeFetcher` (web/APIs, respect robots, use caching).
+- [x] `RedditMemeFetcher` (Reddit API or reddit-memes-api wrapper) with subreddit list & sort options.
+- [x] `ImgflipFetcher` for template metadata & usage stats.
+- [x] Optional: `UrbanDictionaryFetcher` for slang entries tagged as memes.
 
 ### 3.2 Normalization
-- [ ] Extend schema with `language: en`, `nsfw`, `popularity_score`, `media_type`.
-- [ ] Handle UTC timestamps; convert to local display.
-- [ ] Persist under `output/memes/en/YYYY-MM-DD/txt`.
+- [x] Extend schema with `language: en`, `nsfw`, `popularity_score`, `media_type`.
+- [x] Handle UTC timestamps; convert to local display.
+- [x] Persist under `output/memes/en/YYYY-MM-DD/txt`.
 
 ### 3.3 Compliance & Caching
-- [ ] Implement API key loading from env/config.
-- [ ] Rate limit wrappers (Reddit 60 req/min, KYM courtesy delays).
-- [ ] Media storage strategy (download vs. reference URL).
+- [x] Implement API key loading from env/config.
+- [x] Rate limit wrappers (Reddit 60 req/min, KYM courtesy delays).
+- [x] Media storage strategy (download vs. reference URL).
 
 Deliverable: Command populates English meme dataset.
 
@@ -89,35 +90,35 @@ Deliverable: Command populates English meme dataset.
 ## 4. MCP Layer Enhancements
 
 ### 4.1 Services
-- [ ] Create `MemeDataService` (mirror of `DataService` but pointing at meme output & keyword files).
-- [ ] Extend `ParserService` with `domain` parameter and specialized parser if needed.
-- [ ] Add `MemeAnalyticsService` for meme-specific KPIs.
+- [x] Create `MemeDataService` (mirror of `DataService` but pointing at meme output & keyword files).
+- [x] Extend `ParserService` with `domain`参数/缓存（`read_meme_records_for_date`）。
+- [x] Add `MemeAnalyticsService` for meme-specific KPIs（时序统计、Top榜）。
 
 ### 4.2 Tools
 1. `mcp_server/tools/meme_cn.py`
-   - [ ] `get_latest_cn_memes(platforms, limit)`
-   - [ ] `search_cn_memes(keyword, date_range, tags)`
-   - [ ] `analyze_cn_meme_trend(topic, date_range)`
+   - [x] `get_latest_cn_memes(platforms, limit)`
+   - [x] `search_cn_memes(keyword, date_range, tags)`
+   - [x] `analyze_cn_meme_trend(topic, date_range)`
 2. `mcp_server/tools/meme_en.py`
-   - [ ] `get_latest_en_memes(subreddits/templates, limit)`
-   - [ ] `search_en_memes(keyword, sort_by, date_range)`
-   - [ ] `analyze_en_meme_diffusion(meme_id, channels)`
-3. register tools in `server.py` with clear descriptions explaining culture/usage context.
+   - [x] `get_latest_en_memes(subreddits/templates, limit)`
+   - [x] `search_en_memes(keyword, sort_by, date_range)`
+   - [x] `analyze_en_meme_diffusion(meme_id, channels)` *(实现为趋势分析接口)*
+3. [x] register tools in `server.py` with clear descriptions explaining culture/usage context.
 
 ### 4.3 Shared Utilities
-- [ ] Keyword matching: use dedicated `meme_keywords` per language.
-- [ ] Similarity scoring tuned for memes (Levenshtein + alias list).
-- [ ] Sentiment/tonality classification (e.g., wholesome / dark / absurd).
+- [x] Keyword matching: use dedicated `meme_keywords` per language.
+- [x] Similarity scoring/去重：slug 归一化 + LLM merge (`deduplicator.py`)。
+- [x] Sentiment/tonality classification (e.g., wholesome / dark / absurd)。
 
 Deliverable: MCP exposes separate toolsets for CN & EN meme workflows.
 
 ---
 
 ## 5. Reporting & Push
-- [ ] Create `templates/meme_digest_zh.md` / `_en.md`.
-- [ ] Extend notification pipeline to support `meme_digest` push (Feishu, email).
-- [ ] Add CLI flags/env to choose `NEWS`, `MEME_CN`, `MEME_EN`, or combos.
-- [ ] Provide sample output (screenshots via `index.html` variant).
+- [x] Create `templates/meme_digest_zh.md` / `_en.md`.
+- [x] Extend notification pipeline to support `meme_digest` push (Feishu, email) via `meme_ingestor/digest_cli.py --notify`.
+- [x] Add CLI flags/env to choose `MEME_CN` / `MEME_EN` / both (`--languages zh en`, `.env` template provided).
+- [x] Provide sample output (`reports/sample_meme_digest.*.md`).
 
 ---
 

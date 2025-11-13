@@ -28,11 +28,17 @@ meme_ingestor:
   request_interval: 1500 # Meme 拉取默认请求间隔
   use_proxy: false
   default_language: "zh"
-  default_sources:
-    - "happy_dict"
-    - "daily_hot_api_memes"
-    - "moyudict"
-    - "yougeng_baike"
+  default_groups:
+    zh:
+      - "happy_dict"
+      - "daily_hot_api_memes"
+      - "moyudict"
+      - "yougeng_baike"
+    en:
+      - "know_your_meme"
+      - "reddit_meme_feed"
+      - "imgflip_templates"
+      - "urban_dictionary"
 
 # 🔸 daily（当日汇总模式）
 #   • 推送时机：按时推送(默认每小时推送一次)
@@ -204,6 +210,28 @@ meme_sources:
         - "memes"
         - "dankmemes"
         - "me_irl"
+    auth:
+      client_id: "${REDDIT_CLIENT_ID}"
+      client_secret: "${REDDIT_CLIENT_SECRET}"
+      user_agent: "MemeRadarBot/1.0"
+  - id: "imgflip_templates"
+    name: "Imgflip Templates"
+    language: "en"
+    type: "template"
+    endpoint: "https://api.imgflip.com"
+    enabled: true
+    schedule: "daily"
+    params:
+      path: "get_memes"
+  - id: "urban_dictionary"
+    name: "Urban Dictionary"
+    language: "en"
+    type: "glossary"
+    endpoint: "https://api.urbandictionary.com"
+    enabled: true
+    schedule: "hourly"
+    params:
+      path: "v0/random"
   - id: "moyudict"
     name: "墨鱼词典"
     language: "zh"

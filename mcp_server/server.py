@@ -18,6 +18,7 @@ from .tools.system import SystemManagementTools
 from .utils.date_parser import DateParser
 from .utils.errors import MCPError
 from .tools.meme_cn import MemeCNTools
+from .tools.meme_en import MemeENTools
 
 
 # 创建 FastMCP 2.0 应用
@@ -36,6 +37,7 @@ def _get_tools(project_root: Optional[str] = None):
         _tools_instances['config'] = ConfigManagementTools(project_root)
         _tools_instances['system'] = SystemManagementTools(project_root)
         _tools_instances['meme_cn'] = MemeCNTools(project_root)
+        _tools_instances['meme_en'] = MemeENTools(project_root)
     return _tools_instances
 
 
@@ -270,6 +272,82 @@ async def search_cn_memes(
         keyword=keyword,
         days=days,
         limit=limit,
+        sources=sources
+    )
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
+@mcp.tool
+async def analyze_cn_meme_trend(
+    keyword: Optional[str] = None,
+    days: int = 7,
+    top_n: int = 10,
+    sources: Optional[List[str]] = None
+) -> str:
+    """
+    分析中文梗在最近 N 天内的趋势和TOP榜单
+    """
+    tools = _get_tools()
+    result = tools['meme_cn'].analyze_cn_meme_trend(
+        keyword=keyword,
+        days=days,
+        top_n=top_n,
+        sources=sources
+    )
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
+@mcp.tool
+async def get_latest_en_memes(
+    limit: int = 50,
+    sources: Optional[List[str]] = None
+) -> str:
+    """
+    获取最新一批英文梗数据
+    """
+    tools = _get_tools()
+    result = tools['meme_en'].get_latest_en_memes(
+        limit=limit,
+        sources=sources
+    )
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
+@mcp.tool
+async def search_en_memes(
+    keyword: str,
+    days: int = 3,
+    limit: int = 50,
+    sources: Optional[List[str]] = None
+) -> str:
+    """
+    在最近 N 天内搜索英文梗数据
+    """
+    tools = _get_tools()
+    result = tools['meme_en'].search_en_memes(
+        keyword=keyword,
+        days=days,
+        limit=limit,
+        sources=sources
+    )
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
+@mcp.tool
+async def analyze_en_meme_trend(
+    keyword: Optional[str] = None,
+    days: int = 7,
+    top_n: int = 10,
+    sources: Optional[List[str]] = None
+) -> str:
+    """
+    分析英文梗趋势
+    """
+    tools = _get_tools()
+    result = tools['meme_en'].analyze_en_meme_trend(
+        keyword=keyword,
+        days=days,
+        top_n=top_n,
         sources=sources
     )
     return json.dumps(result, ensure_ascii=False, indent=2)
@@ -779,6 +857,12 @@ def run_server(
     print("    === 中文梗文化数据 ===")
     print("    14. get_latest_cn_memes     - 获取最新的中文梗列表")
     print("    15. search_cn_memes         - 关键词搜索中文梗（最近N天）")
+    print("    16. analyze_cn_meme_trend   - 分析中文梗趋势/Top榜单")
+    print()
+    print("    === 英文梗文化数据 ===")
+    print("    17. get_latest_en_memes     - 获取最新的英文梗列表")
+    print("    18. search_en_memes         - 关键词搜索英文梗")
+    print("    19. analyze_en_meme_trend   - 分析英文梗趋势")
     print("=" * 60)
     print()
 

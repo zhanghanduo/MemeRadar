@@ -28,11 +28,36 @@ def load_config(config_path: Path) -> Dict:
         return yaml.safe_load(handle)
 
 
-def pick_sources(raw_config: Dict, requested: List[str]) -> List[Dict]:
+def pick_sources(raw_config: Dict, requested: List[str], group: str) -> List[Dict]:
     all_sources = raw_config.get("meme_sources", [])
     indexed = {src["id"]: src for src in all_sources if src.get("id")}
-    default_sources = raw_config.get("meme_ingestor", {}).get("default_sources", [])
-    source_ids = requested or default_sources
+    defaults_conf = raw_config.get("meme_ingestor", {}).get("default_groups")
+
+    if requested:
+        source_ids = requested
+    else:
+        if group == "all" and defaults_conf:
+            merged = []
+            for ids in defaults_conf.values():
+                merged.extend(ids)
+            source_ids = merged
+        elif defaults_conf:
+            source_ids = defaults_conf.get(group, [])
+        else:
+            source_ids = raw_config.get("meme_ingestor", {}).get("default_sources", [])
+
+    if not source_ids:
+        raise ValueError(f"未配置 group={group} 对应的默认源，请使用 --sources 手动指定")
+
+    # 去重同时保持顺序
+    seen = set()
+    unique_ids = []
+    for source_id in source_ids:
+        if source_id not in seen:
+            unique_ids.append(source_id)
+            seen.add(source_id)
+
+    source_ids = unique_ids
     result = []
     for source_id in source_ids:
         if source_id not in indexed:
@@ -51,7 +76,7 @@ def run_once(args) -> None:
     language_default = meme_domain.get("default_language", "zh")
     output_root_path = (project_root / output_root).resolve()
 
-    sources_cfg = pick_sources(config, args.sources)
+    sources_cfg = pick_sources(config, args.sources, args.group)
 
     registry = MemeSourceRegistry()
     register_default_sources(registry)
@@ -100,6 +125,12 @@ def build_parser():
         nargs="+",
         default=[],
         help="指定要拉取的 meme 源 ID，默认使用 config 中的 default_sources",
+    )
+    parser.add_argument(
+        "--group",
+        choices=["zh", "en", "all"],
+        default="zh",
+        help="使用配置中预设的源分组，默认为 zh",
     )
     parser.add_argument(
         "--dry-run",
