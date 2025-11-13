@@ -31,7 +31,8 @@ meme_ingestor:
   default_sources:
     - "happy_dict"
     - "daily_hot_api_memes"
-    - "know_your_meme"
+    - "moyudict"
+    - "yougeng_baike"
 
 # 🔸 daily（当日汇总模式）
 #   • 推送时机：按时推送(默认每小时推送一次)
@@ -203,3 +204,23 @@ meme_sources:
         - "memes"
         - "dankmemes"
         - "me_irl"
+  - id: "moyudict"
+    name: "墨鱼词典"
+    language: "zh"
+    type: "glossary"
+    endpoint: "https://api.moyuoo.com"
+    enabled: true
+    schedule: "hourly"
+    params:
+      category: "trending"
+    min_interval_ms: 2000
+  - id: "yougeng_baike"
+    name: "有梗百科"
+    language: "zh"
+    type: "encyclopedia"
+    endpoint: "https://api.yougengbaike.com"
+    enabled: true
+    schedule: "30m"
+    params:
+      sort: "hot"
+    min_interval_ms: 2500

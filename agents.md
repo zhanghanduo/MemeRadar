@@ -23,6 +23,7 @@
 | `config/config.yaml` | 全局配置（爬虫、推送、权重、平台等）。 |
 | `config/frequency_words.txt` | 关注词清单：`普通词,必须词+,过滤词!` 语法。 |
 | `config/meme_keywords.txt` / `config/meme_tags_en.txt` | 中英文梗关键词/标签的独立词表。 |
+| `meme_ingestor/deduplicator.py` | 依赖 LLM 的梗数据去重合并工具。 |
 | `output/<日期>/txt/*.txt` | 爬虫产出（Git 忽略，运行时生成），`ParserService` 读取。 |
 | `index.html` | 热点报告模板（供本地预览/截图分享）。 |
 | `docker/` | Docker 镜像 + `supercronic` 任务管理脚本。 |
@@ -55,7 +56,7 @@
 ### 4.0 数据域拆分
 - `data_domains.news`: 延续传统新闻数据（output 根目录 + `frequency_words.txt`）。
 - `data_domains.memes`: 新增梗域，定义独立的 output 根目录、默认语言、英文标签文件等，便于运行期在新闻/梗之间快速切换。
-- `meme_ingestor` 段：集中控制拉取间隔、默认启用的源列表，未来可按部署环境覆盖。
+- `meme_ingestor` 段：集中控制拉取间隔、默认启用的源列表，以及 LLM 去重开关。
 
 ### 4.1 `config/config.yaml`
 - `app`: 远程版本检查。  
@@ -114,6 +115,9 @@
 - **SystemManagementTools (`tools/system.py`)**  
   - `get_system_status`: 汇报版本、数据跨度、缓存统计。  
   - `trigger_crawl`: 读取 `config.yaml` → 调用 NewsNow API → 可选 `save_to_local`（写入 `output/`）。该方法集成代理、重试、排名记录及 `include_url` 控制。  
+- **MemeCNTools (`tools/meme_cn.py`)**  
+  - `get_latest_cn_memes`: 聚合最新中文梗（自动去重，可按源过滤）。  
+  - `search_cn_memes`: 在最近 N 天内按关键词检索梗条目。  
 
 ### 5.4 通用工具 `utils/`
 - `validators.py`: 平台/日期/limit/模式等统一校验；动态读取 `config.yaml`；支持自然语言日期 (`validate_date_query`)。  
@@ -142,6 +146,7 @@
   - `CacheService.get_stats()` 暴露缓存年龄。  
 - **关键词共现**：简单分词（基于正则+停用词），统计两两组合频次，支持 `min_frequency` 和 `top_n`。  
 - **自然语言日期**：`DateParser` 支持中文/英文相对日期、星期表达与 yyyy-mm-dd/中文日期。  
+- **梗去重**：`meme_ingestor/deduplicator.py` 先按 slug 聚类，再可选调用 OpenAI `responses` 接口（需 `OPENAI_API_KEY`）合并描述与标签。  
 
 ---
 
@@ -169,7 +174,7 @@
 ---
 
 ## 9. 依赖与外部服务
-- **Python 运行时**：>=3.10。核心依赖见 `pyproject.toml` / `requirements.txt`：`requests`, `pytz`, `PyYAML`, `fastmcp`, `websockets`。  
+- **Python 运行时**：>=3.10。核心依赖见 `pyproject.toml` / `requirements.txt`：`requests`, `pytz`, `PyYAML`, `fastmcp`, `websockets`, `tenacity`, `openai`。  
 - **外部 API**：`newsnow.busiyi.world`（`SystemManagementTools.trigger_crawl` 与 `main.py`）。  
 - **通知渠道**：飞书/钉钉/企微/Telegram/Email/ntfy；需要在配置或环境变量中提供密钥。  
 - **MCP 客户端**：Cherry Studio、Claude Desktop 等，遵循 Model Context Protocol。  

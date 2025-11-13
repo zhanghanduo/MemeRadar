@@ -1,0 +1,16 @@
+.venv/
+data/
+test/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.vscode/
+.idea/
+logs/
+*.log
+coverage/
+htmlcov/
+.ipynb_checkpoints/
+*.sqlite3
+*.db

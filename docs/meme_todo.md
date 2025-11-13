@@ -43,21 +43,22 @@ Deliverable: Config + doc changes merged, no runtime logic yet.
 ## 2. Chinese Meme Pipeline (`zh`)
 
 ### 2.1 Data Fetchers
-- [ ] Implement `HappyDictFetcher` (HTML/API parser).
-- [ ] Implement `MoyuDictFetcher`, `YouGengFetcher`, etc. behind common interface (`BaseMemeSource`).
-- [ ] Implement `DailyHotApiFetcher` tailored for "热梗榜" endpoints.
-- [ ] Add throttling/retry/backoff shared helper.
+- [x] Implement `HappyDictFetcher` (HTML/API parser).
+- [x] Implement `MoyuDictFetcher`, `YouGengFetcher`, etc. behind common interface (`BaseMemeSource`).
+- [x] Implement `DailyHotApiFetcher` tailored for "热梗榜" endpoints.
+- [x] Add throttling/retry/backoff shared helper.
 
 ### 2.2 Normalization & Storage
-- [ ] Map heterogeneous fields to schema (title, alias, definition, origin event, usage examples, media url, metrics).
-- [ ] Generate `slug` (pinyin slugify) + `tags`.
-- [ ] Persist to `output/memes/zh/YYYY年MM月DD日/txt/<source>-<timestamp>.txt`.
-- [ ] Update / extend `ParserService` to read meme txt format (maybe `ParserService.read_all_memes_for_date(domain='memes', language='zh')`).
+- [x] Map heterogeneous fields to schema (title, alias, definition, origin event, usage examples, media url, metrics).
+- [x] Generate `slug` (pinyin slugify) + `tags`.
+- [x] Persist to `output/memes/zh/YYYY年MM月DD日/txt/<source>-<timestamp>.txt`.
+- [x] Update / extend `ParserService` to read meme txt format (maybe `ParserService.read_all_memes_for_date(domain='memes', language='zh')`).
+- [x] LLM-assisted dedup module merges重复梗（可选 OpenAI 配置）。
 - [ ] Cache results (reuse `CacheService`).
 
 ### 2.3 Scheduling
 - [ ] Option A: integrate into `main.py` via new `MODE=meme`.
-- [ ] Option B: add `meme_ingestor/main.py` triggered by cron/Docker Compose.
+- [x] Option B: add `meme_ingestor/main.py` triggered by cron/Docker Compose.
 
 Deliverable: Running command populates local meme output for CN sources.
 

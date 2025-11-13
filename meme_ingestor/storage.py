@@ -12,12 +12,18 @@ from typing import Iterable
 from .base import MemeRecord
 
 
-def build_output_path(root: Path, language: str, timestamp: datetime | None = None) -> Path:
+def build_output_path(
+    root: Path,
+    language: str,
+    source_id: str,
+    timestamp: datetime | None = None,
+    suffix: str = ".jsonl",
+) -> Path:
     timestamp = timestamp or datetime.now()
     date_folder = timestamp.strftime("%Y年%m月%d日")
     txt_folder = root / language / date_folder / "txt"
     txt_folder.mkdir(parents=True, exist_ok=True)
-    filename = f"{timestamp.strftime('%Y%m%d-%H%M%S')}.txt"
+    filename = f"{source_id}-{timestamp.strftime('%Y%m%d-%H%M%S')}{suffix}"
     return txt_folder / filename
 
 

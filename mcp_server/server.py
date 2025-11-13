@@ -17,6 +17,7 @@ from .tools.config_mgmt import ConfigManagementTools
 from .tools.system import SystemManagementTools
 from .utils.date_parser import DateParser
 from .utils.errors import MCPError
+from .tools.meme_cn import MemeCNTools
 
 
 # 创建 FastMCP 2.0 应用
@@ -34,6 +35,7 @@ def _get_tools(project_root: Optional[str] = None):
         _tools_instances['search'] = SearchTools(project_root)
         _tools_instances['config'] = ConfigManagementTools(project_root)
         _tools_instances['system'] = SystemManagementTools(project_root)
+        _tools_instances['meme_cn'] = MemeCNTools(project_root)
     return _tools_instances
 
 
@@ -217,6 +219,58 @@ async def get_news_by_date(
         platforms=platforms,
         limit=limit,
         include_url=include_url
+    )
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
+@mcp.tool
+async def get_latest_cn_memes(
+    limit: int = 50,
+    sources: Optional[List[str]] = None
+) -> str:
+    """
+    获取最新一批中文梗数据（聚合多个梗词典/热榜来源）
+
+    Args:
+        limit: 返回条数限制，默认50，最大100
+        sources: 指定梗数据源 ID，默认使用所有启用的数据源
+
+    Returns:
+        JSON 格式的梗列表
+    """
+    tools = _get_tools()
+    result = tools['meme_cn'].get_latest_cn_memes(
+        limit=limit,
+        sources=sources
+    )
+    return json.dumps(result, ensure_ascii=False, indent=2)
+
+
+@mcp.tool
+async def search_cn_memes(
+    keyword: str,
+    days: int = 3,
+    limit: int = 50,
+    sources: Optional[List[str]] = None
+) -> str:
+    """
+    按关键词搜索最近 N 天的中文梗数据
+
+    Args:
+        keyword: 搜索关键词（必需），可匹配标题/简介/标签
+        days: 搜索的天数范围，默认3天（最多30天）
+        limit: 返回条数限制，默认50
+        sources: 指定梗数据源 ID 列表
+
+    Returns:
+        JSON 格式的搜索结果
+    """
+    tools = _get_tools()
+    result = tools['meme_cn'].search_cn_memes(
+        keyword=keyword,
+        days=days,
+        limit=limit,
+        sources=sources
     )
     return json.dumps(result, ensure_ascii=False, indent=2)
 
@@ -721,6 +775,10 @@ def run_server(
     print("    11. get_current_config      - 获取当前系统配置")
     print("    12. get_system_status       - 获取系统运行状态")
     print("    13. trigger_crawl           - 手动触发爬取任务")
+    print()
+    print("    === 中文梗文化数据 ===")
+    print("    14. get_latest_cn_memes     - 获取最新的中文梗列表")
+    print("    15. search_cn_memes         - 关键词搜索中文梗（最近N天）")
     print("=" * 60)
     print()
 

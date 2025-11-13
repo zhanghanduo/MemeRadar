@@ -4,6 +4,7 @@
 提供txt格式新闻数据和YAML配置文件的解析功能。
 """
 
+import json
 import re
 from pathlib import Path
 from typing import Dict, List, Tuple, Optional
@@ -353,3 +354,42 @@ class ParserService:
             raise FileParseError(str(words_file), str(e))
 
         return word_groups
+
+    def read_meme_records_for_date(
+        self,
+        language: str = "zh",
+        date: datetime = None,
+        output_root: Optional[Path] = None
+    ) -> List[Dict]:
+        """
+        读取指定日期的梗数据文件（jsonl 格式）
+        """
+        target_date = date or datetime.now()
+        date_folder = self.get_date_folder_name(target_date)
+        root = output_root or (self.project_root / "output" / "memes")
+        txt_dir = root / language / date_folder / "txt"
+
+        if not txt_dir.exists():
+            raise DataNotFoundError(
+                f"未找到 {language} {date_folder} 的梗数据目录",
+                suggestion="请先运行 meme_ingestor 生成数据"
+            )
+
+        records: List[Dict] = []
+        for file_path in sorted(txt_dir.glob("*.jsonl")):
+            try:
+                with file_path.open("r", encoding="utf-8") as handle:
+                    for line in handle:
+                        line = line.strip()
+                        if line:
+                            records.append(json.loads(line))
+            except Exception as exc:
+                print(f"Warning: 解析梗数据文件 {file_path} 失败: {exc}")
+
+        if not records:
+            raise DataNotFoundError(
+                f"{language} {date_folder} 没有有效的梗数据",
+                suggestion="检查 jsonl 文件格式或重试抓取任务"
+            )
+
+        return records
